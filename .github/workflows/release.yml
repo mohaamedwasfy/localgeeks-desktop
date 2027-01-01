@@ -1,13 +1,12 @@
 # Adds the Mac installers (.dmg, Apple-chip Macs only) to the GitHub
-# Release of a version, only when asked: gh workflow run release.yml --ref v0.7.64 (the version's tag).
+# Release of a version, only when asked: gh workflow run release.yml --ref v1.0.0 (the version's tag).
 # The Windows installer is built and published from the PC (npm run release, after the version bump
 # is committed and pushed): that makes the tag. A tag alone builds nothing here.
 # Macs don't update by themselves (no Apple certificate): the program tells the user and opens the download.
 # The tag must match "version" in package.json.
 #
-# NOT RUNNING HERE: GitHub only runs workflows from the top of a repo. To use it, move this file to
-# /.github/workflows, and add the RELEASES_TOKEN secret: a fine-grained token that can write the contents of
-# the public mohaamedwasfy/local-geeks-desktop, where the installers live.
+# The screens are packaged from mohaamedwasfy/localgeeks-system: it's private, so
+# a token that can read it goes in the ADMIN_REPO_TOKEN secret.
 name: release
 
 on:
@@ -26,13 +25,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: A token that can read localgeeks-system
+        env:
+          ADMIN_REPO_TOKEN: ${{ secrets.ADMIN_REPO_TOKEN }}
+        run: |
+          [ -n "$ADMIN_REPO_TOKEN" ] || { echo "::error::Add the ADMIN_REPO_TOKEN secret (Settings → Secrets and variables → Actions): a fine-grained token with read access to the contents of mohaamedwasfy/localgeeks-system."; exit 1; }
       - name: The tag matches package.json
         run: |
-          v="$(node -p "require('./desktop/package.json').version")"
+          v="$(node -p "require('./package.json').version")"
           [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} but package.json says $v"; exit 1; }
-      - run: node desktop/scripts/ensure-release.mjs
+      - run: node scripts/ensure-release.mjs
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build:
     needs: release
@@ -46,6 +50,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: desktop
+      - uses: actions/checkout@v4
+        with:
+          repository: mohaamedwasfy/localgeeks-system
+          token: ${{ secrets.ADMIN_REPO_TOKEN }}
+          path: admin
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -74,5 +85,5 @@ jobs:
       - name: Add it to the release
         working-directory: desktop
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: gh release upload "${GITHUB_REF_NAME}" --repo mohaamedwasfy/local-geeks-desktop --repo mohaamedwasfy/local-geeks-desktop $(ls dist/*.dmg dist/*.dmg.blockmap dist/latest-mac.yml 2>/dev/null) --clobber
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${GITHUB_REF_NAME}" $(ls dist/*.dmg dist/*.dmg.blockmap dist/latest-mac.yml 2>/dev/null) --clobber

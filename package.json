@@ -1,5 +1,5 @@
 {
-  "name": "local-geeks-desktop",
+  "name": "localgeeks-desktop",
   "productName": "LOCAL GEEKS",
   "version": "1.0.0",
   "description": "LOCAL GEEKS for the shop's computers: its own program, working with or without internet.",
@@ -54,7 +54,7 @@
       {
         "provider": "github",
         "owner": "mohaamedwasfy",
-        "repo": "local-geeks-desktop",
+        "repo": "localgeeks-desktop",
         "releaseType": "release"
       }
     ],
@@ -77,6 +77,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mohaamedwasfy/local-geeks-system.git"
+    "url": "https://github.com/mohaamedwasfy/localgeeks-desktop.git"
   }
 }

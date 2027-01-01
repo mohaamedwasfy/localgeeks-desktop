@@ -7,13 +7,13 @@ working when the internet drops.
 
 | | |
 |---|---|
-| **The screens** | The new admin (admin), built as a self-contained server (`npm run build:ui`), packaged inside the program and served by it at `localgeeks://app`. They open with no internet at all. Inside the program the admin runs in **desktop mode** (admin `src/lib/desktop.ts`): it finds the bridge (`src/preload.js`, protocol 3) and adds the setup, sign-in and lock screens (admin `src/components/desktop`). |
+| **The screens** | The back office and till (`localgeeks-system`), built as a self-contained server (`npm run build:ui`), packaged inside the program and served by it at `localgeeks://app`. They open with no internet at all. Inside the program the admin runs in **desktop mode** (admin `src/lib/desktop.ts`): it finds the bridge (`src/preload.js`, protocol 3) and adds the setup, sign-in and lock screens (admin `src/components/desktop`). |
 | **The data** | The program calls the LOCAL GEEKS API (`https://api.localgeeks.tech/v1`, built in: `src/config.js`; a trailing `/v1` is dropped because the paths carry it) itself (`src/api.js`), with `X-Client-Type: desktop`, as whoever signed in. Their tokens are kept encrypted with Windows' protection in the program's data folder (`session.bin`); the screens never see them and no cookie is used. |
 | **Setting it up** | First start: the program checks the server, then shows a big **setup QR** (good for 10 minutes, renewed by itself). A manager scans it with the LOCAL GEEKS phone app and chooses the branch, a name, and **whether this computer is a cashier** (then the register: its till screen is made on it). Or **اربطه من هنا**: a settings administrator (or the owner) signs in on the computer itself (password, 2FA) and chooses the same; that sign-in is never written to disk and is signed out as soon as the computer is set up. The computer polls for its key (`/v1/auth/device/setup/claim`, with a poll secret that never leaves the program), keeps it encrypted in `config.json`, and shows the branch's sign-in screen. Right after the shop's first-time setup (a fresh shop: the setup comes first) the owner sets it up the same way. Every few minutes the computer asks the API who it is (`GET /v1/core/devices/me`): stopped or removed in the admin, it says so («الجهاز ده اتوقف من الإدارة») and goes back to the setup QR; **فك الربط** in its settings tells the server first (`POST /v1/core/devices/me/unpair`: stopped there, its sessions end, audited) and then forgets the key; a renamed branch or a new till screen (Settings → Devices → **خليه كاشير**) is picked up. |
 | **Signing in** | The branch's sign-in screen shows a big QR (it changes every 2 minutes): scan it with the LOCAL GEEKS phone app and approve, and the computer opens as you. Or **مفيش موبايل؟ اختار اسمك**: the branch's people (initials and names, a search when there are many), tap your name, type your password (and the 2FA code when it's on). The owner, who isn't on the list, uses **ادخل باسم المستخدم**. Password sign-ins carry the computer's key, so the API binds the session to this computer and refuses anyone not of its branch. A **cashier computer** opens straight on its own till screen; any other opens the admin's home (its till says «الجهاز ده مش كاشير»). **Lock** (the lock button at the top, on the till, or **Ctrl + L**) brings the sign-in screen back for the next cashier and ends that person's session on the server (retried when the connection is back). |
 | **No internet** | When the API can't be reached the till works from what it saved and queues what it does; it's all sent when the API answers again (admin, the till's `offline.ts`). Signing in needs the internet. |
 | **Printing** | Receipts and stickers go straight to the printers chosen on this computer (no dialog), on paper sized by the screen; with no printer chosen, the usual dialog. A4 papers (statements, transfer lists, a sticker sheet) show the dialog. |
-| **Fingerprint device** | The shop's internet has no fixed or public address, so the ZKTeco device pushes (iclock/ADMS) to the **cashier computer** on the shop's network and the program passes it on (`src/iclock-relay.js`): it listens on `0.0.0.0:8081` (port in the settings) while a device is linked to this computer in the admin (Attendance → أجهزة البصمة → «عن طريق كمبيوتر الكاشير») or **استقبل البصمة من الجهاز** is on; serves only `/iclock/*` (404 otherwise, GET/POST, body ≤ 2 MB) and only to private addresses (10/8, 172.16/12, 192.168/16, 127.0.0.1); forwards each request as it came to `/v1/attendance/iclock-relay/<path>` with **this computer's key** and the device's LAN address (`X-Iclock-Device-Ip`), and returns the API's status and text verbatim (no answer: 503, so the device keeps its punches). The settings show the addresses to type in the device, when it last called, and the Windows firewall state: a rule `LOCAL GEEKS fingerprint device` (this program, TCP port, local subnet) is added on first start when Windows allows it without an administrator, otherwise **افتح البورت في الجدار الناري** asks Windows once (UAC). Test: `npm run test:relay` (a fake API). Guide: Local Geeks `docs/guide/fingerprint-device.md`. |
+| **Fingerprint device** | The shop's internet has no fixed or public address, so the ZKTeco device pushes (iclock/ADMS) to the **cashier computer** on the shop's network and the program passes it on (`src/iclock-relay.js`): it listens on `0.0.0.0:8081` (port in the settings) while a device is linked to this computer in the admin (Attendance → أجهزة البصمة → «عن طريق كمبيوتر الكاشير») or **استقبل البصمة من الجهاز** is on; serves only `/iclock/*` (404 otherwise, GET/POST, body ≤ 2 MB) and only to private addresses (10/8, 172.16/12, 192.168/16, 127.0.0.1); forwards each request as it came to `/v1/attendance/iclock-relay/<path>` with **this computer's key** and the device's LAN address (`X-Iclock-Device-Ip`), and returns the API's status and text verbatim (no answer: 503, so the device keeps its punches). The settings show the addresses to type in the device, when it last called, and the Windows firewall state: a rule `LOCAL GEEKS fingerprint device` (this program, TCP port, local subnet) is added on first start when Windows allows it without an administrator, otherwise **افتح البورت في الجدار الناري** asks Windows once (UAC). Test: `npm run test:relay` (a fake API). Guide: localgeeks-website `docs/guide/fingerprint-device.md`. |
 | **Icon** | The phone app's LOCAL GEEKS icon (`build/icon.ico`, made from app `assets/icon.png`, corners rounded). |
 | **Updates** | From this repo's GitHub Releases, downloaded in the background, installed when the program closes. |
 
@@ -23,7 +23,7 @@ The program only ever shows its own screens; links to anything else open in the 
 
 ```bash
 npm install
-npm run build:ui          # packages the screens from ../admin into ./ui (its build goes to .next-desktop)
+npm run build:ui          # packages the screens from ../localgeeks-system into ./ui (its build goes to .next-desktop)
 npm run dev:packaged-ui   # the packaged screens + the API on localhost:4200
 npm run dev               # an admin already running on localhost:3200 (next start) + the API on localhost:4200
 npm run dist              # build:ui + the Windows installer: dist/LOCAL GEEKS Setup <version>.exe
@@ -52,7 +52,7 @@ git push origin main --follow-tags
 
 The tag runs `.github/workflows/release.yml`, which builds the installer and publishes the
 release; installed programs pick it up by themselves. The workflow needs to check out
-admin (`mohaamedwasfy/local-geeks-system`) to package the screens: give it a token
+the back office (`mohaamedwasfy/localgeeks-system`) to package the screens: give it a token
 (`ADMIN_REPO_TOKEN` secret) if that repo is private. The releases can be downloaded by the
 programs only from a **public** repo (or a separate public releases repo, see `publish`).
 
@@ -70,3 +70,20 @@ programs only from a **public** repo (or a separate public releases repo, see `p
 - The setup QR's poll secret never leaves the program; its id and secret are only in the QR.
 - Plain `http://` is accepted only for `localhost` (development).
 - The fingerprint relay listens on the shop's network, but takes only private addresses and only `/iclock/*`; it sends the computer's key only to the API's relay routes, and the API takes a device's punches through it only for a device linked to this very computer.
+
+## The other parts
+
+Keep the repos side by side in one folder: some scripts look for their neighbour there.
+
+| Repo | What it is | Runs at |
+|---|---|---|
+| `localgeeks-api` | The API and its worker (Koa, Prisma, PostgreSQL) | http://localhost:4200 |
+| `localgeeks-system` | The back office and the till (Next.js, Chakra UI) | http://localhost:3200 |
+| `localgeeks-app` | The phone app (Expo) | Expo |
+| `localgeeks-desktop` | The program for the shop's computers (Electron); it packages `../localgeeks-system` | |
+| `localgeeks-website` | The online shop (Next.js), with the guides (`docs`) and the logos (`brand`) | http://localhost:3000 |
+
+## Where it came from
+
+The first commit is VOLAR's system as it was on 1 January 2027, untouched; then it took the LOCAL GEEKS name, logos and
+colours. The two are separate: nothing here talks to VOLAR's server, programs or phone app.

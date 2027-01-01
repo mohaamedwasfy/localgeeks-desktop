@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Updates from the GitHub Releases of mohaamedwasfy/local-geeks-desktop (the `publish` setting in
+ * Updates from the GitHub Releases of mohaamedwasfy/localgeeks-desktop (the `publish` setting in
  * package.json): a public repo of its own, for the installers only. Until it exists nothing updates.
  *
  * A new version downloads quietly in the background and installs when LOCAL GEEKS closes, so a
@@ -17,7 +17,7 @@ const { autoUpdater } = require("electron-updater");
 let status = { state: "idle" };
 const EVERY = 4 * 60 * 60 * 1000;
 const MANUAL = process.platform === "darwin";
-const DOWNLOADS = "https://github.com/mohaamedwasfy/local-geeks-desktop/releases/latest";
+const DOWNLOADS = "https://github.com/mohaamedwasfy/localgeeks-desktop/releases/latest";
 
 function start() {
   if (!app.isPackaged) return;
