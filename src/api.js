@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The program talks to the VOLAR API itself (the screens hand it every request), as the
+ * The program talks to the LOCAL GEEKS API itself (the screens hand it every request), as the
  * staff member using the computer right now.
  *
  * Each person who signs in on this computer has their own session here: the API's tokens
@@ -82,7 +82,7 @@ const apiError = (/** @type {number} */ status, /** @type {string} */ code, /** 
  * }} o
  */
 function createApi(o) {
-  const ua = `VOLAR-desktop/${app.getVersion()} (${os.hostname()})`;
+  const ua = `LOCAL-GEEKS-desktop/${app.getVersion()} (${os.hostname()})`;
   const url = (/** @type {string} */ p) => `${o.base()}${p}`;
   setUp = () => !!o.deviceKey();
 
@@ -325,7 +325,7 @@ function createApi(o) {
   async function setupStart(/** @type {boolean} */ fresh) {
     if (!fresh && setup && Date.parse(setup.expiresAt) - Date.now() > 30_000) return { id: setup.id, url: setup.url, expiresAt: setup.expiresAt };
     try {
-      const r = await call("POST", "/v1/auth/device/setup", { body: { computerName: os.hostname().slice(0, 60) || "VOLAR" } });
+      const r = await call("POST", "/v1/auth/device/setup", { body: { computerName: os.hostname().slice(0, 60) || "LOCAL GEEKS" } });
       const d = r.json?.data;
       if ((r.status !== 200 && r.status !== 201) || !d?.setupId) return { error: r.status === 429 ? "busy" : (r.json?.error?.message ?? "مقدرناش نجيب كود دلوقتي. جرّب تاني بعد شوية.") };
       setup = { id: d.setupId, secret: d.secret, pollSecret: d.pollSecret, url: d.url, expiresAt: d.expiresAt };

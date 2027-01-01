@@ -1,7 +1,7 @@
-// Packages the screens into the program: a production build of Volar-admin as a
+// Packages the screens into the program: a production build of admin as a
 // self-contained server (Next.js "standalone"), copied to ./ui with its static files.
 //
-//   npm run build:ui      (ADMIN_DIR=../Volar-admin by default)
+//   npm run build:ui      (ADMIN_DIR=../admin by default)
 //
 // The admin builds into its own folder (.next-desktop), so this never touches its web build (.next).
 // Inside the program the admin runs in desktop mode: it finds the bridge (preload.js) and sends
@@ -11,7 +11,7 @@ import { cpSync, existsSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const here = resolve(import.meta.dirname, "..");
-const admin = resolve(here, process.env.ADMIN_DIR ?? "../Volar-admin");
+const admin = resolve(here, process.env.ADMIN_DIR ?? "../admin");
 const dist = ".next-desktop";
 const out = join(here, "ui");
 

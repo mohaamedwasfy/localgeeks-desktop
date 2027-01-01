@@ -106,7 +106,7 @@ async function fill() {
   $("fingerprintPort").value = String(cfg.fingerprintPort || 8081);
   showRelay(cfg.relay);
   $("startWithWindows").checked = !!cfg.startWithWindows;
-  $("about").textContent = `VOLAR ${cfg.version} · رقم الجهاز ${String(cfg.deviceId).slice(0, 8)}`;
+  $("about").textContent = `LOCAL GEEKS ${cfg.version} · رقم الجهاز ${String(cfg.deviceId).slice(0, 8)}`;
   const u = cfg.update || { state: "idle" };
   const text = {
     checking: "بيدوّر على تحديث…",

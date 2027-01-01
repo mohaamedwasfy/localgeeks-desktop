@@ -1,13 +1,14 @@
 // @ts-check
 /**
- * Updates from the repo's GitHub Releases (the `publish` setting in package.json).
+ * Updates from the GitHub Releases of mohaamedwasfy/local-geeks-desktop (the `publish` setting in
+ * package.json): a public repo of its own, for the installers only. Until it exists nothing updates.
  *
- * A new version downloads quietly in the background and installs when VOLAR closes, so a
+ * A new version downloads quietly in the background and installs when LOCAL GEEKS closes, so a
  * cashier is never interrupted mid-sale; the settings window can install it right away.
  * Only the installed app updates itself (never `npm start`).
  *
  * On a Mac the app isn't signed by Apple, and macOS only lets signed apps replace
- * themselves: there VOLAR only says a new version is out and opens its download page.
+ * themselves: there LOCAL GEEKS only says a new version is out and opens its download page.
  */
 const { app, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
@@ -16,7 +17,7 @@ const { autoUpdater } = require("electron-updater");
 let status = { state: "idle" };
 const EVERY = 4 * 60 * 60 * 1000;
 const MANUAL = process.platform === "darwin";
-const DOWNLOADS = "https://github.com/mohaamedwasfy/volar-desktop/releases/latest";
+const DOWNLOADS = "https://github.com/mohaamedwasfy/local-geeks-desktop/releases/latest";
 
 function start() {
   if (!app.isPackaged) return;
@@ -32,7 +33,7 @@ function start() {
   setInterval(check, EVERY);
 }
 
-/** Installs the downloaded version now (closes and reopens VOLAR); on a Mac, opens the download page. */
+/** Installs the downloaded version now (closes and reopens LOCAL GEEKS); on a Mac, opens the download page. */
 function installNow() {
   if (status.state === "ready") autoUpdater.quitAndInstall(false, true);
   else if (status.state === "manual") void shell.openExternal(DOWNLOADS);

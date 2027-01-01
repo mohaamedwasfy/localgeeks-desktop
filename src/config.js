@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * This computer's settings, kept next to the app's data (%APPDATA%\VOLAR\config.json):
+ * This computer's settings, kept next to the app's data (%APPDATA%\LOCAL GEEKS\config.json):
  * which branch it was set up in (and whether it is a cashier, with its till screen), which printer prints what, and how the window
  * behaves. The API's address is built in (API_URL), not something staff choose.
  *
@@ -13,11 +13,11 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 /**
- * The VOLAR API this program talks to (the online server), written with its version like the
+ * The LOCAL GEEKS API this program talks to (the online server), written with its version like the
  * other apps' settings. The program's paths carry "/v1/…" themselves, so `cleanUrl` drops the
  * trailing /v1 before use. `--api=` overrides it only while developing.
  */
-const API_URL = "https://api.volar-eg.com/v1";
+const API_URL = "https://api.localgeeks.tech/v1";
 
 /** Settings written by the versions before the new system (0.5.x) are read as a fresh computer. */
 const SCHEMA = 2;

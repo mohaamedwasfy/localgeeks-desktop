@@ -3,7 +3,7 @@
 ; Up to 0.7.67 the screens' server kept a copy of every page people opened inside the install folder
 ; (resources\ui\.next-desktop\server\route-cache). Some of those paths are longer than the 260 characters
 ; Windows' installers can handle (the balance sheet's is 264), so the old version's uninstaller could not move
-; them and every later version refused to install. They are only copies: deleted here, after VOLAR is
+; them and every later version refused to install. They are only copies: deleted here, after LOCAL GEEKS is
 ; closed and before the old version is removed, with a command that accepts long paths.
 
 !include "getProcessInfo.nsh"

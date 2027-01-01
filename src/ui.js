@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * The screens, packaged with the program (a production build of Volar-admin, in `ui/`),
- * served from this computer by the program itself and shown at volar://app. Nothing about
+ * The screens, packaged with the program (a production build of admin, in `ui/`),
+ * served from this computer by the program itself and shown at localgeeks://app. Nothing about
  * them needs the internet: only the data does.
  *
  * `--ui=http://localhost:3200` (development) shows an admin already running (`next start`) instead.
@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const netModule = require("node:net");
 
-const SCHEME = "volar";
+const SCHEME = "localgeeks";
 const ORIGIN = `${SCHEME}://app`;
 
 // before the app is ready: a real, secure origin, so the screens' saved data (IndexedDB) stays put
@@ -36,7 +36,7 @@ const uiDir = () => (app.isPackaged ? path.join(process.resourcesPath, "ui") : p
 let server = null;
 
 /**
- * Starts the screens' server and maps volar://app to it.
+ * Starts the screens' server and maps localgeeks://app to it.
  * @param {string | null} devUrl the dashboard's dev server while developing
  * @returns {Promise<string>} the address to open
  */
@@ -52,7 +52,7 @@ async function startUi(devUrl) {
     server = utilityProcess.fork(entry, [], {
       env: { ...process.env, NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1", NEXT_TELEMETRY_DISABLED: "1" },
       stdio: "ignore",
-      serviceName: "VOLAR screens",
+      serviceName: "LOCAL GEEKS screens",
     });
     base = `http://127.0.0.1:${port}`;
     await waitFor(base);

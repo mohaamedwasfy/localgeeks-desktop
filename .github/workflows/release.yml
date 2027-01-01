@@ -5,8 +5,9 @@
 # Macs don't update by themselves (no Apple certificate): the program tells the user and opens the download.
 # The tag must match "version" in package.json.
 #
-# The screens are packaged from Volar-admin (mohaamedwasfy/volar-dashboard): it's private, so
-# a token that can read it goes in the ADMIN_REPO_TOKEN secret.
+# NOT RUNNING HERE: GitHub only runs workflows from the top of a repo. To use it, move this file to
+# /.github/workflows, and add the RELEASES_TOKEN secret: a fine-grained token that can write the contents of
+# the public mohaamedwasfy/local-geeks-desktop, where the installers live.
 name: release
 
 on:
@@ -25,18 +26,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: A token that can read volar-dashboard
-        env:
-          ADMIN_REPO_TOKEN: ${{ secrets.ADMIN_REPO_TOKEN }}
-        run: |
-          [ -n "$ADMIN_REPO_TOKEN" ] || { echo "::error::Add the ADMIN_REPO_TOKEN secret (Settings → Secrets and variables → Actions): a fine-grained token with read access to the contents of mohaamedwasfy/volar-dashboard."; exit 1; }
       - name: The tag matches package.json
         run: |
-          v="$(node -p "require('./package.json').version")"
+          v="$(node -p "require('./desktop/package.json').version")"
           [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} but package.json says $v"; exit 1; }
-      - run: node scripts/ensure-release.mjs
+      - run: node desktop/scripts/ensure-release.mjs
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
 
   build:
     needs: release
@@ -50,13 +46,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: desktop
-      - uses: actions/checkout@v4
-        with:
-          repository: mohaamedwasfy/volar-dashboard
-          token: ${{ secrets.ADMIN_REPO_TOKEN }}
-          path: admin
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -77,7 +66,7 @@ jobs:
           app="$(ls -d dist/mac-arm64/*.app | head -1)"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -i "Signature=adhoc"
-          "$app/Contents/MacOS/VOLAR" > run.log 2>&1 &
+          "$app/Contents/MacOS/LOCAL GEEKS" > run.log 2>&1 &
           pid=$!
           sleep 25
           kill -0 $pid || { cat run.log; echo "::error::the app closed by itself"; exit 1; }
@@ -85,5 +74,5 @@ jobs:
       - name: Add it to the release
         working-directory: desktop
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${GITHUB_REF_NAME}" $(ls dist/*.dmg dist/*.dmg.blockmap dist/latest-mac.yml 2>/dev/null) --clobber
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: gh release upload "${GITHUB_REF_NAME}" --repo mohaamedwasfy/local-geeks-desktop --repo mohaamedwasfy/local-geeks-desktop $(ls dist/*.dmg dist/*.dmg.blockmap dist/latest-mac.yml 2>/dev/null) --clobber

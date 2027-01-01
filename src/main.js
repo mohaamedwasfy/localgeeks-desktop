@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * VOLAR on the shop's computers: a program of its own.
+ * LOCAL GEEKS on the shop's computers: a program of its own.
  *
  *   - The screens are packaged inside it (ui.js) and open with no internet at all.
  *   - The computer is set up once: it shows a QR an administrator scans with the phone app (or an
@@ -10,7 +10,7 @@
  *     screen (the phone's QR, or a name from the branch's list and its password), its tokens encrypted on this computer, out of reach
  *     of the screens. Lock: the next cashier signs in.
  *   - When the API can't be reached the screens work from what they saved and queue what
- *     the till does; it's all sent when the API answers again (Volar-admin, the till's offline.ts).
+ *     the till does; it's all sent when the API answers again (admin, the till's offline.ts).
  *   - Receipts and labels print straight to the printers chosen on this computer.
  *   - Updates come by themselves (updates.js).
  *   - The fingerprint device can reach the server through it (iclock-relay.js): it listens on the shop's
@@ -29,7 +29,7 @@ const { startUi, stopUi, ORIGIN } = require("./ui");
 const { createApi } = require("./api");
 const { createRelay, lanAddresses } = require("./iclock-relay");
 
-/** The VOLAR icon (the same as the phone app's), in the taskbar and the window corner. */
+/** The LOCAL GEEKS icon (the same as the phone app's), in the taskbar and the window corner. */
 const ICON = path.join(__dirname, "assets", "icon.ico");
 
 /** @type {BrowserWindow | null} */
@@ -38,9 +38,9 @@ let win = null;
 let settingsWin = null;
 let cfg = /** @type {import("./config").Config} */ (/** @type {unknown} */ (null));
 
-// `--profile=test` (development): a separate data folder, so it never clashes with an installed VOLAR
+// `--profile=test` (development): a separate data folder, so it never clashes with an installed LOCAL GEEKS
 const profile = process.argv.find((x) => x.startsWith("--profile="))?.slice(10).replace(/[^\w-]/g, "");
-if (profile) app.setPath("userData", path.join(app.getPath("appData"), `VOLAR-${profile}`));
+if (profile) app.setPath("userData", path.join(app.getPath("appData"), `LOCAL GEEKS-${profile}`));
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => {
@@ -69,7 +69,7 @@ const api = createApi({
   onDeviceGone: () => void checkDevice(),  // also on a session refused for good: was the computer stopped?
 });
 
-/** volar://app/… (Node calls a custom scheme's origin "null", so scheme and host are compared). */
+/** localgeeks://app/… (Node calls a custom scheme's origin "null", so scheme and host are compared). */
 const isOurs = (/** @type {string} */ url) => {
   try {
     const u = new URL(url);
@@ -92,9 +92,9 @@ async function createWindow() {
     minWidth: 1024,
     minHeight: 640,
     show: false,
-    title: "VOLAR",
+    title: "LOCAL GEEKS",
     icon: ICON,
-    backgroundColor: "#FFFCF6",
+    backgroundColor: "#FBFDFC",
     autoHideMenuBar: true,
     kiosk: cfg.kiosk,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
@@ -132,7 +132,7 @@ async function createWindow() {
     const start = await startUi(arg("ui"));
     await win.loadURL(start);
   } catch (err) {
-    dialog.showErrorBox("VOLAR", String(/** @type {Error} */ (err)?.message ?? err));
+    dialog.showErrorBox("LOCAL GEEKS", String(/** @type {Error} */ (err)?.message ?? err));
     app.quit();
   }
 }
@@ -148,7 +148,7 @@ function openSettings(firstRun = false) {
     minimizable: false,
     title: "إعدادات الجهاز",
     icon: ICON,
-    backgroundColor: "#FFFCF6",
+    backgroundColor: "#FBFDFC",
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "settings-preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
@@ -412,7 +412,7 @@ setInterval(() => void syncRelay(), 3 * 60_000);
  * administrator (the program run as one); otherwise the settings say how, with a button that asks Windows
  * for an administrator once (UAC). Windows may also ask by itself the first time the program listens.
  */
-const RULE = "VOLAR fingerprint device";
+const RULE = "LOCAL GEEKS fingerprint device";
 const sh = (/** @type {string} */ cmd) =>
   new Promise((resolve) => exec(cmd, { windowsHide: true, timeout: 20_000 }, (err, stdout) => resolve({ ok: !err, out: String(stdout ?? "") })));
 const ruleCmd = (/** @type {number} */ port) =>
@@ -473,7 +473,7 @@ async function stoppedInAdmin(/** @type {"stopped" | "removed"} */ why) {
   try {
     const message = why === "stopped" ? "الجهاز ده اتوقف من الإدارة" : "الجهاز ده اتشال من الإدارة";
     const detail = "كل اللي كانوا داخلين عليه خرجوا. عشان يشتغل تاني لازم يتجهز من جديد بكود QR (أو يتشغّل من الإدارة الأول).";
-    if (win && !win.isDestroyed()) await dialog.showMessageBox(win, { type: "warning", buttons: ["تمام"], defaultId: 0, title: "VOLAR", message, detail });
+    if (win && !win.isDestroyed()) await dialog.showMessageBox(win, { type: "warning", buttons: ["تمام"], defaultId: 0, title: "LOCAL GEEKS", message, detail });
     forgetDevice();
   } finally {
     tellingStopped = false;
@@ -561,7 +561,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(process.platform === "darwin" ? Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }]) : null);
   updates.start();
   // Windows shows notifications under the app's own name only with its id set
-  if (process.platform === "win32") app.setAppUserModelId("com.volar.desktop");
+  if (process.platform === "win32") app.setAppUserModelId("tech.localgeeks.desktop");
   // our own screens may copy, show notifications (sales, requests…) when the person turned them on,
   // and use the microphone for a voice message to the assistant (sound only, never the camera)
   session.defaultSession.setPermissionRequestHandler((wc, permission, done, details) => {
@@ -580,5 +580,5 @@ app.on("will-quit", () => {
 });
 
 process.on("uncaughtException", (err) => {
-  dialog.showErrorBox("VOLAR", `حصلت مشكلة: ${err.message}`);
+  dialog.showErrorBox("LOCAL GEEKS", `حصلت مشكلة: ${err.message}`);
 });

@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * What the screens can ask of the program, as `window.volarDesktop`. Nothing else of
+ * What the screens can ask of the program, as `window.localGeeksDesktop`. Nothing else of
  * Electron or Node reaches them, and the main process checks every call comes from the
- * program's own screens (volar://app). Volar-admin's desktop mode (src/lib/desktop.ts) uses it.
+ * program's own screens (localgeeks://app). admin's desktop mode (src/lib/desktop.ts) uses it.
  */
 const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("volarDesktop", {
+contextBridge.exposeInMainWorld("localGeeksDesktop", {
   /** This bridge's shape (the admin checks it before using it). */
   protocol: 3,
   /** The API's address ("https://…", no /v1), for what the screens load straight from it (photos). */
