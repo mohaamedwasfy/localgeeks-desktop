@@ -1,0 +1,82 @@
+{
+  "name": "volar-desktop",
+  "productName": "VOLAR",
+  "version": "0.7.71",
+  "description": "VOLAR for the shop's computers: its own program, working with or without internet.",
+  "private": true,
+  "main": "src/main.js",
+  "author": "VOLAR",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --profile=dev --ui=http://localhost:3200 --api=http://localhost:4200",
+    "dev:packaged-ui": "electron . --profile=dev --api=http://localhost:4200",
+    "build:ui": "node scripts/build-ui.mjs",
+    "dist": "npm run build:ui && electron-builder --win nsis",
+    "release": "npm run build:ui && node scripts/ensure-release.mjs && electron-builder --win nsis --publish always",
+    "test:relay": "node scripts/test-relay.mjs"
+  },
+  "build": {
+    "appId": "com.volar.desktop",
+    "productName": "VOLAR",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "VOLAR",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": "-"
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mohaamedwasfy",
+        "repo": "volar-desktop",
+        "releaseType": "release"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "ui",
+        "to": "ui",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohaamedwasfy/volar-desktop.git"
+  }
+}

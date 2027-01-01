@@ -1,0 +1,89 @@
+# Adds the Mac installers (.dmg, Apple-chip Macs only) to the GitHub
+# Release of a version, only when asked: gh workflow run release.yml --ref v0.7.64 (the version's tag).
+# The Windows installer is built and published from the PC (npm run release, after the version bump
+# is committed and pushed): that makes the tag. A tag alone builds nothing here.
+# Macs don't update by themselves (no Apple certificate): the program tells the user and opens the download.
+# The tag must match "version" in package.json.
+#
+# The screens are packaged from Volar-admin (mohaamedwasfy/volar-dashboard): it's private, so
+# a token that can read it goes in the ADMIN_REPO_TOKEN secret.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # one job makes the release; the two builds only add their files to it (two builds each
+  # making it once gave two releases with the same tag)
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: A token that can read volar-dashboard
+        env:
+          ADMIN_REPO_TOKEN: ${{ secrets.ADMIN_REPO_TOKEN }}
+        run: |
+          [ -n "$ADMIN_REPO_TOKEN" ] || { echo "::error::Add the ADMIN_REPO_TOKEN secret (Settings → Secrets and variables → Actions): a fine-grained token with read access to the contents of mohaamedwasfy/volar-dashboard."; exit 1; }
+      - name: The tag matches package.json
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} but package.json says $v"; exit 1; }
+      - run: node scripts/ensure-release.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # each Mac builds for its own chip: the packaged screens carry native files for one chip
+          - os: macos-latest
+            args: --mac dmg --arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: desktop
+      - uses: actions/checkout@v4
+        with:
+          repository: mohaamedwasfy/volar-dashboard
+          token: ${{ secrets.ADMIN_REPO_TOKEN }}
+          path: admin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: admin
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run build:ui
+        working-directory: desktop
+        env:
+          ADMIN_DIR: ../admin
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+        working-directory: desktop
+      # an app with no signature at all is "damaged" on Apple-chip Macs: check the ad-hoc one, then open it
+      - name: The app is signed and opens
+        working-directory: desktop
+        run: |
+          app="$(ls -d dist/mac-arm64/*.app | head -1)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -i "Signature=adhoc"
+          "$app/Contents/MacOS/VOLAR" > run.log 2>&1 &
+          pid=$!
+          sleep 25
+          kill -0 $pid || { cat run.log; echo "::error::the app closed by itself"; exit 1; }
+          kill $pid; cat run.log | tail -20
+      - name: Add it to the release
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${GITHUB_REF_NAME}" $(ls dist/*.dmg dist/*.dmg.blockmap dist/latest-mac.yml 2>/dev/null) --clobber
